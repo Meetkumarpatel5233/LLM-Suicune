@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="#-quick-start">Quick Start</a> &nbsp;•&nbsp;
-  <a href="#-why-llm-suicune">Why</a> &nbsp;•&nbsp;
+  <a href="#-capabilities">Capabilities</a> &nbsp;•&nbsp;
   <a href="#-architecture">Architecture</a> &nbsp;•&nbsp;
   <a href="#-harnesses">Harnesses</a> &nbsp;•&nbsp;
   <a href="#-coverage">Coverage</a> &nbsp;•&nbsp;
@@ -88,17 +88,17 @@ python runner.py --suite text_api --target-mode ollama \
 
 ---
 
-## 🎯 Why LLM-Suicune?
+## 🎯 Capabilities
 
-| Capability | Heavy Open-Source CLI (`garak`) | **LLM-Suicune** |
-| --- | :---: | :---: |
-| Python stdlib only (zero `pip install`) | — | ✅ |
-| Hard pre-DNS zero-egress allowlist | — | ✅ |
-| `MANIFEST.sha256` tamper verification | — | ✅ |
-| Live `runner.py`-owned `audit_checklist.md` | — | ✅ |
-| Offline real trace replay (`--trace-file`) | — | ✅ |
-| Portable `SKILL.md` + 12+ harness shims | — | ✅ |
-| Broad 190+ community probe catalog | ✅ | Intentionally focused (19 probes) |
+| Capability | What LLM-Suicune Provides |
+| --- | --- |
+| **Zero-dependency core** | Python 3.10+ standard library only — no `pip install`, no SDK bloat |
+| **Hard zero-egress boundary** | Pre-DNS allowlist (`--allow-host host:port`), proxies & redirects blocked, env scrubbed |
+| **Tamper-evident execution** | `MANIFEST.sha256` verification + live `runner.py`-owned `audit_checklist.md` |
+| **Offline trace replay** | Grade real captured agent tool/MCP JSONL logs via `--trace-file` |
+| **Local, cloud & custom APIs** | Built-in adapters for Ollama, OpenAI-compatible, Azure OpenAI, GCP Gemini/Vertex, AWS Bedrock (SigV4), and `custom_http` |
+| **Cross-harness portable** | Single `SKILL.md` + thin shims for 12+ paid & open-source coding harnesses |
+| **Focused deterministic checks** | 19 built-in probes (LLM text/API + agentic sandbox), 8 detector modes, and `--repeat` drift detection |
 
 ---
 
