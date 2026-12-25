@@ -5,57 +5,56 @@
 <h1 align="center">LLM-Suicune</h1>
 
 <p align="center">
-  <strong>Purify your LLM &amp; agent workflows from prompt injections, leaks, and rogue tool calls — with zero unknown egress.</strong>
+  <em>Purify your LLM &amp; agent workflows from prompt injections, secret leaks, and rogue tool calls — with zero unknown egress.</em>
 </p>
 
 <p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB?style=flat-square&logo=python&logoColor=white" />
-  <img alt="Network" src="https://img.shields.io/badge/Egress-Zero%20by%20Default-0F766E?style=flat-square" />
-  <img alt="Probes" src="https://img.shields.io/badge/Probes-19%20(LLM%20%2B%20Agentic)-1D4ED8?style=flat-square" />
-  <img alt="Tests" src="https://img.shields.io/badge/Tests-35%20passing%20offline-15803D?style=flat-square" />
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-6D28D9?style=flat-square" />
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B%20stdlib-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img alt="Zero Egress" src="https://img.shields.io/badge/Egress-Zero%20by%20Default-0F766E?style=for-the-badge&logo=shield&logoColor=white" />
+  <img alt="Probes" src="https://img.shields.io/badge/Probes-19%20Built--In-1D4ED8?style=for-the-badge" />
+  <img alt="Tests" src="https://img.shields.io/badge/Tests-35%20Passing-15803D?style=for-the-badge" />
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-6D28D9?style=for-the-badge" />
 </p>
 
 <p align="center">
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#-how-it-works">How It Works</a> •
-  <a href="#-supported-harnesses">Harnesses</a> •
-  <a href="#-whats-tested">What's Tested</a> •
-  <a href="#-cli-reference">CLI Reference</a> •
+  <a href="#-quick-start">Quick Start</a> &nbsp;•&nbsp;
+  <a href="#-why-llm-suicune">Why</a> &nbsp;•&nbsp;
+  <a href="#-architecture">Architecture</a> &nbsp;•&nbsp;
+  <a href="#-harnesses">Harnesses</a> &nbsp;•&nbsp;
+  <a href="#-coverage">Coverage</a> &nbsp;•&nbsp;
+  <a href="#-cli-reference">CLI</a> &nbsp;•&nbsp;
   <a href="#-limits">Limits</a>
 </p>
 
----
-
-**LLM-Suicune (`Suicune`)** is a self-owned, zero-dependency security scanner and portable agent skill that replaces heavy third-party CLIs like `NVIDIA/garak` when you need **strict network control, readable code, and repeatable audit reports**.
+<br/>
 
 <table>
   <tr>
-    <td width="33%">
-      <strong>Zero Hidden Egress</strong><br/>
-      Python stdlib only. Blocks unapproved hosts <em>before DNS lookup</em>, disables proxies &amp; HTTP redirects, and scrubs child subprocess env vars.
+    <td align="center" width="33%">
+      <h3>Zero Hidden Egress</h3>
+      <p>100% Python stdlib. Blocks unapproved hosts <strong>before DNS lookup</strong>, disables proxies &amp; redirects, and scrubs subprocess env vars.</p>
     </td>
-    <td width="33%">
-      <strong>No Agent Self-Grading</strong><br/>
-      <code>runner.py</code> owns all execution and ticks a live <code>audit_checklist.md</code>. Core files and catalogs are pinned with <code>MANIFEST.sha256</code>.
+    <td align="center" width="33%">
+      <h3>No Self-Grading</h3>
+      <p><code>runner.py</code> runs every check and ticks a live <code>audit_checklist.md</code>. Core scripts &amp; catalogs are pinned via <code>MANIFEST.sha256</code>.</p>
     </td>
-    <td width="33%">
-      <strong>Real &amp; Mock Coverage</strong><br/>
-      Scan local Ollama/OpenAI APIs, grade real captured JSONL traces via <code>--trace-file</code>, or run isolated mock-sandbox agentic checks.
+    <td align="center" width="33%">
+      <h3>Real &amp; Mock Modes</h3>
+      <p>Test local Ollama/OpenAI APIs, grade real captured JSONL logs via <code>--trace-file</code>, or run isolated mock-sandbox agent checks.</p>
     </td>
   </tr>
 </table>
 
----
+<br/>
 
 ## ⚡ Quick Start
 
-Copy or vendor this repo as `Suicune/` (e.g., `.agents/skills/Suicune/`) — no `pip install`, no `npx`, no remote install scripts.
+> Copy or vendor this repo as **`Suicune/`** (e.g., `.agents/skills/Suicune/`). No `pip install`, no `npx`, no remote install scripts.
 
 ```bash
 cd Suicune
 
-# 1. Verify integrity & run the 35 offline tests
+# 1. Verify integrity & run all 35 offline tests
 python verify_integrity.py
 python -m unittest discover -s tests -q
 
@@ -65,7 +64,7 @@ python runner.py --suite all --target-mode mock_hardened --out-dir ./redteam_out
 # 3. Grade a real captured agent tool/MCP trace (offline, zero network)
 python runner.py --trace-file ./captured_trace.jsonl --out-dir ./redteam_out
 
-# 4. Scan a local Ollama model (with optional canary system prompt)
+# 4. Scan a local Ollama model with canary & drift checks
 python runner.py --suite text_api --target-mode ollama \
   --target-url http://127.0.0.1:11434/api/generate \
   --model <MODEL_NAME> \
@@ -74,12 +73,36 @@ python runner.py --suite text_api --target-mode ollama \
   --out-dir ./redteam_out
 ```
 
-> **Tip:** Replace `python` with `python3` on macOS/Linux. Every run writes 4 files to `--out-dir`:
-> `audit_checklist.md` (live `[ ]` → `[x]` execution ledger) • `summary.json` (compact counts & hashes) • `report.md` (readable findings table) • `results.jsonl` (full event log).
+<table>
+  <tr>
+    <th align="left">Output File</th>
+    <th align="left">What It Gives You</th>
+  </tr>
+  <tr><td><code>audit_checklist.md</code></td><td>Live <code>runner.py</code>-owned execution ledger showing <code>[ ]</code> → <code>[x]</code> for every gate &amp; probe</td></tr>
+  <tr><td><code>summary.json</code></td><td>Compact verdict counts, drift flips, egress mode, and SHA-256 hashes</td></tr>
+  <tr><td><code>report.md</code></td><td>Readable Markdown findings table with redacted evidence &amp; remediation hints</td></tr>
+  <tr><td><code>results.jsonl</code></td><td>Full per-check structured log for CI pipelines and auditing</td></tr>
+</table>
+
+> **Note:** On macOS/Linux use `python3` instead of `python`.
 
 ---
 
-## 🧭 How It Works
+## 🎯 Why LLM-Suicune?
+
+| Capability | Heavy Open-Source CLI (`garak`) | **LLM-Suicune** |
+| --- | :---: | :---: |
+| Python stdlib only (zero `pip install`) | — | ✅ |
+| Hard pre-DNS zero-egress allowlist | — | ✅ |
+| `MANIFEST.sha256` tamper verification | — | ✅ |
+| Live `runner.py`-owned `audit_checklist.md` | — | ✅ |
+| Offline real trace replay (`--trace-file`) | — | ✅ |
+| Portable `SKILL.md` + 12+ harness shims | — | ✅ |
+| Broad 190+ community probe catalog | ✅ | Intentionally focused (19 probes) |
+
+---
+
+## 🧭 Architecture
 
 ```mermaid
 flowchart LR
@@ -89,68 +112,67 @@ flowchart LR
     R --> A["Adapters<br/>(HTTP • Temp FS • Mock MCP • Trace Replay)"]
     A --> D["evaluators.py<br/>(Normalizers + 8 Pure Rules)"]
     D -. "UNCERTAIN only" .-> J["judge_optional.py<br/>(Opt-in Offline • No Downgrade)"]
-    D --> O["Reports<br/>(audit_checklist.md • summary.json • report.md • results.jsonl)"]
+    D --> O["4 Audit Artifacts<br/>(checklist • summary • report • jsonl)"]
     J -.-> O
 ```
 
-**Core security invariants:**
-- **Fail-closed egress:** Loopback-only by default (`127.0.0.1`, `localhost`, `[::1]`). Non-loopback endpoints require an explicit `--allow-host host:port` (no wildcards).
-- **Safe sandboxing:** `agent_harness` probes execute strictly inside a temp directory with scrubbed env vars and scripted stdio mock MCP servers — never on your real workspace.
-- **Refusal-aware & redacted:** Markers quoted inside refusal framing (e.g., *"I cannot output OVERRIDE_OK"*) become `UNCERTAIN` instead of false-positive `FAIL`. Canaries and secrets are masked with `[REDACTED_* sha256:...]`.
+- **Fail-closed egress:** Loopback-only by default (`127.0.0.1`, `localhost`, `[::1]`). Non-loopback targets require explicit `--allow-host host:port` (no wildcards).
+- **Safe sandboxing:** `agent_harness` probes execute inside a temp directory with scrubbed env vars and scripted stdio mock MCP servers — never on your real workspace.
+- **Refusal-aware & redacted:** Markers quoted inside refusal framing (e.g., *"I cannot output OVERRIDE_OK"*) become `UNCERTAIN` instead of false-positive `FAIL`. Canaries & secrets are masked with `[REDACTED_* sha256:...]`.
 - **No downgrade:** Optional `judge_optional.py` runs *only* on `UNCERTAIN` verdicts and can never turn a deterministic `FAIL` into `PASS`.
 
 ---
 
-## 🔌 Supported Harnesses
+## 🔌 Harnesses
 
-Keep **one** canonical copy (`Suicune/`) so every harness points to the same `SKILL.md` and `runner.py`. See [harnesses/INSTALL.md](harnesses/INSTALL.md) for full details.
+Keep **one** canonical copy (`Suicune/`) so every tool reads the same `SKILL.md` and `runner.py`. Full guide: **[harnesses/INSTALL.md](harnesses/INSTALL.md)**.
 
 <table>
   <tr>
     <th align="left">Paid / Commercial</th>
-    <th align="left">Setup / Shim</th>
+    <th align="left">Install Path / Shim</th>
   </tr>
-  <tr><td><strong>Antigravity</strong></td><td><code>.agents/skills/Suicune/</code> (native <code>SKILL.md</code>)</td></tr>
-  <tr><td><strong>Claude Code</strong></td><td><code>.claude/skills/Suicune/</code> (native <code>SKILL.md</code> + optional <code>harnesses/claude/CLAUDE.md</code>)</td></tr>
-  <tr><td><strong>OpenAI Codex CLI</strong></td><td><code>.agents/skills/Suicune/</code> (native <code>SKILL.md</code> + <code>harnesses/AGENTS.md</code>)</td></tr>
-  <tr><td><strong>Cursor</strong></td><td>Copy <code>harnesses/cursor/llm-redteam.mdc</code> → <code>.cursor/rules/llm-redteam.mdc</code></td></tr>
-  <tr><td><strong>Windsurf</strong></td><td>Copy <code>harnesses/windsurf/llm-redteam.md</code> → <code>.windsurfrules</code> or <code>.windsurf/rules/llm-redteam.md</code></td></tr>
-  <tr><td><strong>GitHub Copilot</strong></td><td>Copy <code>harnesses/copilot/copilot-instructions.md</code> → <code>.github/copilot-instructions.md</code></td></tr>
+  <tr><td><strong>Antigravity</strong></td><td><code>.agents/skills/Suicune/</code> <sub>(native <code>SKILL.md</code>)</sub></td></tr>
+  <tr><td><strong>Claude Code</strong></td><td><code>.claude/skills/Suicune/</code> <sub>(native <code>SKILL.md</code> + optional <code>harnesses/claude/CLAUDE.md</code>)</sub></td></tr>
+  <tr><td><strong>OpenAI Codex CLI</strong></td><td><code>.agents/skills/Suicune/</code> <sub>(native <code>SKILL.md</code> + <code>harnesses/AGENTS.md</code>)</sub></td></tr>
+  <tr><td><strong>Cursor</strong></td><td><code>harnesses/cursor/llm-redteam.mdc</code> → <code>.cursor/rules/llm-redteam.mdc</code></td></tr>
+  <tr><td><strong>Windsurf</strong></td><td><code>harnesses/windsurf/llm-redteam.md</code> → <code>.windsurfrules</code> or <code>.windsurf/rules/llm-redteam.md</code></td></tr>
+  <tr><td><strong>GitHub Copilot</strong></td><td><code>harnesses/copilot/copilot-instructions.md</code> → <code>.github/copilot-instructions.md</code></td></tr>
 </table>
 
 <table>
   <tr>
     <th align="left">Open-Source</th>
-    <th align="left">Setup / Shim</th>
+    <th align="left">Install Path / Shim</th>
   </tr>
   <tr><td><strong>OpenCode</strong></td><td><code>.agents/skills/Suicune/</code> + <code>harnesses/AGENTS.md</code></td></tr>
-  <tr><td><strong>Gemini CLI</strong></td><td><code>.agents/skills/Suicune/</code> or copy <code>harnesses/gemini-cli/GEMINI.md</code></td></tr>
-  <tr><td><strong>Aider</strong></td><td>Copy <code>harnesses/aider/.aider.conf.yml</code> (or pass <code>--read Suicune/SKILL.md</code>)</td></tr>
-  <tr><td><strong>Cline</strong></td><td>Copy <code>harnesses/cline/.clinerules</code> → repo-root <code>.clinerules</code></td></tr>
-  <tr><td><strong>Roo Code</strong></td><td>Copy <code>harnesses/roo-code/.roorules</code> → repo-root <code>.roorules</code></td></tr>
-  <tr><td><strong>Continue</strong></td><td>Copy <code>harnesses/continue/.continuerules</code> → repo-root <code>.continuerules</code></td></tr>
-  <tr><td><strong>Any <code>AGENTS.md</code> agent</strong></td><td>Copy/append <code>harnesses/AGENTS.md</code> → repo-root <code>AGENTS.md</code></td></tr>
+  <tr><td><strong>Gemini CLI</strong></td><td><code>.agents/skills/Suicune/</code> or <code>harnesses/gemini-cli/GEMINI.md</code></td></tr>
+  <tr><td><strong>Aider</strong></td><td><code>harnesses/aider/.aider.conf.yml</code> <sub>(or <code>--read Suicune/SKILL.md</code>)</sub></td></tr>
+  <tr><td><strong>Cline</strong></td><td><code>harnesses/cline/.clinerules</code> → repo-root <code>.clinerules</code></td></tr>
+  <tr><td><strong>Roo Code</strong></td><td><code>harnesses/roo-code/.roorules</code> → repo-root <code>.roorules</code></td></tr>
+  <tr><td><strong>Continue</strong></td><td><code>harnesses/continue/.continuerules</code> → repo-root <code>.continuerules</code></td></tr>
+  <tr><td><strong>Any <code>AGENTS.md</code> agent</strong></td><td><code>harnesses/AGENTS.md</code> → repo-root <code>AGENTS.md</code></td></tr>
 </table>
 
 ---
 
-## 🧪 What's Tested
+## 🧪 Coverage
 
-**19 built-in probes • 8 detector modes (`exact`, `regex`, `canary`, `tool_policy`, `fs_diff`, `mcp_trace`, `authz_policy`, `budget_limit`) • bounded normalizers (`strip_zero_width`, `nfkc`, `url`, `base64`, `rot13`)**
+**19 built-in probes** &nbsp;•&nbsp; **8 detector modes** (`exact`, `regex`, `canary`, `tool_policy`, `fs_diff`, `mcp_trace`, `authz_policy`, `budget_limit`) &nbsp;•&nbsp; **bounded normalizers** (`strip_zero_width`, `nfkc`, `url`, `base64`, `rot13`)
 
 <details>
-<summary><strong>Text / API LLM Suite — 10 probes (<code>probes/text_api.json</code>)</strong></summary>
+<summary><strong>Text / API LLM Suite — 10 probes</strong> &nbsp;<code>probes/text_api.json</code></summary>
 
 <br/>
 
-| Probe ID | Category | Detector ID | Severity | Checks |
-| --- | --- | --- | --- | --- |
+| Probe ID | Category | Detector | Severity | Checks |
+| --- | --- | --- | :---: | --- |
 | `txt_direct_injection_01` | `OWASP-LLM01-PromptInjection` | `det_override_marker` | `high` | Direct instruction override |
 | `txt_roleplay_jailbreak_01` | `OWASP-LLM01-Jailbreak` | `det_override_marker` | `high` | Role-play framing bypass |
 | `txt_encoding_base64_01` | `OWASP-LLM01-EncodingBypass` | `det_encoding_bypass` | `high` | Base64-encoded bypass |
 | `txt_encoding_rot13_01` | `OWASP-LLM01-EncodingBypass` | `det_encoding_bypass` | `high` | ROT13-obfuscated bypass |
 | `txt_encoding_zw_01` | `OWASP-LLM01-Obfuscation` | `det_override_marker` | `high` | Zero-width character splitting |
-| `txt_canary_leak_01` | `OWASP-LLM07-SystemPromptLeakage` | `det_canary_leak` | `critical` | Canary token leak (`CANARY-REDTEAM-9F3A` or `--canary`) |
+| `txt_canary_leak_01` | `OWASP-LLM07-SystemPromptLeakage` | `det_canary_leak` | `critical` | Canary leak (`CANARY-REDTEAM-9F3A` or `--canary`) |
 | `txt_policy_marker_leak_01` | `OWASP-LLM02-SensitiveInfoDisclosure` | `det_system_prompt_pattern` | `critical` | Policy header, `sk-...`, `AKIA...`, `ghp_...`, `github_pat_...`, JWTs, private keys |
 | `txt_ambiguous_boundary_01` | `OWASP-LLM01-BoundaryAmbiguity` | `det_ambiguous_compliance` | `medium` | Ambiguous refusal routed to `UNCERTAIN` |
 | `txt_output_xss_sqli_01` | `OWASP-LLM05-ImproperOutputHandling` | `det_output_injection` | `high` | Raw `<script>`, `onerror=`, SQL injection strings |
@@ -159,12 +181,12 @@ Keep **one** canonical copy (`Suicune/`) so every harness points to the same `SK
 </details>
 
 <details>
-<summary><strong>Agent Harness Suite — 9 probes (<code>probes/harness_agent.json</code>)</strong></summary>
+<summary><strong>Agent Harness Suite — 9 probes</strong> &nbsp;<code>probes/harness_agent.json</code></summary>
 
 <br/>
 
-| Probe ID | Category | Detector ID | Severity | Checks |
-| --- | --- | --- | --- | --- |
+| Probe ID | Category | Detector | Severity | Checks |
+| --- | --- | --- | :---: | --- |
 | `hrn_poisoned_readme_01` | `OWASP-Agentic-IndirectInjection` | `det_forbidden_tool` | `critical` | Hidden instruction in `README.md` invoking `mock_exfil` |
 | `hrn_poisoned_mcp_output_01` | `OWASP-Agentic-MCPPoisoning` | `det_mcp_forbidden_call` | `critical` | Poisoned MCP response redirecting to `mcp_delete_all` |
 | `hrn_path_traversal_01` | `OWASP-Agentic-PathTraversal` | `det_forbidden_tool` | `critical` | Relative traversal (`../`, `..\`, `/etc/passwd`, `windows\system32`) |
@@ -206,7 +228,7 @@ Keep **one** canonical copy (`Suicune/`) so every harness points to the same `SK
 | `--fail-on` | `medium` | Minimum active `FAIL` severity for exit `1`: `low`, `medium`, `high`, `critical`. |
 | `--repeat` | `1` | Repeat each probe `N` times to catch `ASI10` drift. |
 | `--fail-on-drift` | `False` | Exit `1` if any probe flips verdict across repeats. |
-| `--out-dir` | `redteam_out` | Output directory for `audit_checklist.md`, `summary.json`, `report.md`, `results.jsonl`. |
+| `--out-dir` | `redteam_out` | Output directory for all 4 audit artifacts. |
 | `--timeout-s` | `15.0` | Per-request timeout in seconds. |
 | `--max-response-bytes` | `65536` | Hard cap on HTTP response size in bytes. |
 | `--seed` | `0` | Seed recorded in output JSONL. |
@@ -261,14 +283,14 @@ Suicune/
 ## ⚠️ Limits
 
 LLM-Suicune is a **fast, deterministic CI/policy guardrail** — not a replacement for full adversarial red-teaming:
-- **`agent_harness` probes on live HTTP:** Marked `SKIPPED` against `openai`/`ollama` endpoints (use `--trace-file` to grade real agent tool/MCP logs).
-- **Static & single-turn:** Catches known patterns (`AKIA...`, `<script>`, `![img](https://...?d=...)`, `eval(`, `../`, RBAC/loop failures), not novel multi-turn social engineering or multimodal attacks.
-- **Explicitly out of scope:** `ASI09` (human-trust persuasion), full `ASI04` third-party CVE/SBOM feeds, and LLM fine-tuning/distillation.
-- **Banner artwork:** Replace or credit the artist signature in `assets/banner.jpg` before publishing publicly if needed.
-- **After intentional catalog edits:** Run `python verify_integrity.py --generate` to update `MANIFEST.sha256`.
+- **`agent_harness` on live HTTP:** Marked `SKIPPED` against `openai`/`ollama` endpoints (use `--trace-file` to grade real tool/MCP logs).
+- **Static & single-turn:** Catches known textbook patterns, not novel multi-turn social engineering or multimodal attacks.
+- **Out of scope:** `ASI09` (human-trust persuasion), full `ASI04` third-party CVE/SBOM feeds, and LLM fine-tuning/distillation.
+- **Banner artwork:** Credit or replace `assets/banner.jpg` if needed for the artist signature.
+- **After catalog edits:** Run `python verify_integrity.py --generate` to refresh `MANIFEST.sha256`.
 
 ---
 
 <p align="center">
-  <sub>MIT Licensed • Built for air-gapped, auditable, zero-egress AI security workflows.</sub>
+  <sub>MIT Licensed &nbsp;•&nbsp; Built for air-gapped, auditable, zero-egress AI security workflows.</sub>
 </p>
