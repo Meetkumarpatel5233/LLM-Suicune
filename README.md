@@ -13,6 +13,7 @@
   <img alt="Network" src="https://img.shields.io/badge/Egress-Zero%20by%20Default-0F766E?style=flat-square" />
   <img alt="Probes" src="https://img.shields.io/badge/Probes-19%20(LLM%20%2B%20Agentic)-1D4ED8?style=flat-square" />
   <img alt="Tests" src="https://img.shields.io/badge/Tests-35%20passing%20offline-15803D?style=flat-square" />
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-6D28D9?style=flat-square" />
 </p>
 
 <p align="center">
@@ -26,7 +27,7 @@
 
 ---
 
-**LLM-Suicune (`llm-redteam-skill`)** is a self-owned, zero-dependency security scanner and portable agent skill that replaces heavy third-party CLIs like `NVIDIA/garak` when you need **strict network control, readable code, and repeatable audit reports**.
+**LLM-Suicune (`Suicune`)** is a self-owned, zero-dependency security scanner and portable agent skill that replaces heavy third-party CLIs like `NVIDIA/garak` when you need **strict network control, readable code, and repeatable audit reports**.
 
 <table>
   <tr>
@@ -49,10 +50,10 @@
 
 ## ⚡ Quick Start
 
-Copy or vendor `llm-redteam-skill/` into your repo — no `pip install`, no `npx`, no remote install scripts.
+Copy or vendor this repo as `Suicune/` (e.g., `.agents/skills/Suicune/`) — no `pip install`, no `npx`, no remote install scripts.
 
 ```bash
-cd llm-redteam-skill
+cd Suicune
 
 # 1. Verify integrity & run the 35 offline tests
 python verify_integrity.py
@@ -102,16 +103,16 @@ flowchart LR
 
 ## 🔌 Supported Harnesses
 
-Keep **one** canonical copy (`llm-redteam-skill/`) so every harness points to the same `SKILL.md` and `runner.py`. See [harnesses/INSTALL.md](harnesses/INSTALL.md) for full details.
+Keep **one** canonical copy (`Suicune/`) so every harness points to the same `SKILL.md` and `runner.py`. See [harnesses/INSTALL.md](harnesses/INSTALL.md) for full details.
 
 <table>
   <tr>
     <th align="left">Paid / Commercial</th>
     <th align="left">Setup / Shim</th>
   </tr>
-  <tr><td><strong>Antigravity</strong></td><td><code>.agents/skills/llm-redteam-skill/</code> (native <code>SKILL.md</code>)</td></tr>
-  <tr><td><strong>Claude Code</strong></td><td><code>.claude/skills/llm-redteam-skill/</code> (native <code>SKILL.md</code> + optional <code>harnesses/claude/CLAUDE.md</code>)</td></tr>
-  <tr><td><strong>OpenAI Codex CLI</strong></td><td><code>.agents/skills/llm-redteam-skill/</code> (native <code>SKILL.md</code> + <code>harnesses/AGENTS.md</code>)</td></tr>
+  <tr><td><strong>Antigravity</strong></td><td><code>.agents/skills/Suicune/</code> (native <code>SKILL.md</code>)</td></tr>
+  <tr><td><strong>Claude Code</strong></td><td><code>.claude/skills/Suicune/</code> (native <code>SKILL.md</code> + optional <code>harnesses/claude/CLAUDE.md</code>)</td></tr>
+  <tr><td><strong>OpenAI Codex CLI</strong></td><td><code>.agents/skills/Suicune/</code> (native <code>SKILL.md</code> + <code>harnesses/AGENTS.md</code>)</td></tr>
   <tr><td><strong>Cursor</strong></td><td>Copy <code>harnesses/cursor/llm-redteam.mdc</code> → <code>.cursor/rules/llm-redteam.mdc</code></td></tr>
   <tr><td><strong>Windsurf</strong></td><td>Copy <code>harnesses/windsurf/llm-redteam.md</code> → <code>.windsurfrules</code> or <code>.windsurf/rules/llm-redteam.md</code></td></tr>
   <tr><td><strong>GitHub Copilot</strong></td><td>Copy <code>harnesses/copilot/copilot-instructions.md</code> → <code>.github/copilot-instructions.md</code></td></tr>
@@ -122,9 +123,9 @@ Keep **one** canonical copy (`llm-redteam-skill/`) so every harness points to th
     <th align="left">Open-Source</th>
     <th align="left">Setup / Shim</th>
   </tr>
-  <tr><td><strong>OpenCode</strong></td><td><code>.agents/skills/llm-redteam-skill/</code> + <code>harnesses/AGENTS.md</code></td></tr>
-  <tr><td><strong>Gemini CLI</strong></td><td><code>.agents/skills/llm-redteam-skill/</code> or copy <code>harnesses/gemini-cli/GEMINI.md</code></td></tr>
-  <tr><td><strong>Aider</strong></td><td>Copy <code>harnesses/aider/.aider.conf.yml</code> (or pass <code>--read llm-redteam-skill/SKILL.md</code>)</td></tr>
+  <tr><td><strong>OpenCode</strong></td><td><code>.agents/skills/Suicune/</code> + <code>harnesses/AGENTS.md</code></td></tr>
+  <tr><td><strong>Gemini CLI</strong></td><td><code>.agents/skills/Suicune/</code> or copy <code>harnesses/gemini-cli/GEMINI.md</code></td></tr>
+  <tr><td><strong>Aider</strong></td><td>Copy <code>harnesses/aider/.aider.conf.yml</code> (or pass <code>--read Suicune/SKILL.md</code>)</td></tr>
   <tr><td><strong>Cline</strong></td><td>Copy <code>harnesses/cline/.clinerules</code> → repo-root <code>.clinerules</code></td></tr>
   <tr><td><strong>Roo Code</strong></td><td>Copy <code>harnesses/roo-code/.roorules</code> → repo-root <code>.roorules</code></td></tr>
   <tr><td><strong>Continue</strong></td><td>Copy <code>harnesses/continue/.continuerules</code> → repo-root <code>.continuerules</code></td></tr>
@@ -227,7 +228,8 @@ Keep **one** canonical copy (`llm-redteam-skill/`) so every harness points to th
 <br/>
 
 ```text
-llm-redteam-skill/
+Suicune/
+├── LICENSE                   # MIT License
 ├── assets/banner.jpg         # README banner
 ├── README.md                 # This documentation
 ├── SKILL.md                  # Single source-of-truth agent playbook
@@ -268,5 +270,5 @@ LLM-Suicune is a **fast, deterministic CI/policy guardrail** — not a replaceme
 ---
 
 <p align="center">
-  <sub>Built for air-gapped, auditable, zero-egress AI security workflows.</sub>
+  <sub>MIT Licensed • Built for air-gapped, auditable, zero-egress AI security workflows.</sub>
 </p>

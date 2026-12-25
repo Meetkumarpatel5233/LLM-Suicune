@@ -1,5 +1,5 @@
 ---
-name: llm-redteam-skill
+name: suicune
 description: >-
   Run zero-egress, self-owned LLM prompt/API and agent harness security scans
   using the local Python stdlib runner.py and deterministic JSON probe/detector
@@ -23,7 +23,7 @@ grading happen solely inside `runner.py`.
 
 ## Standard Workflow
 
-Run commands from the `llm-redteam-skill/` directory (replace `python` with `python3` if needed; pass an explicit `--out-dir` so `redteam_out/` location is unambiguous):
+Run commands from the `Suicune/` directory (replace `python` with `python3` if needed; pass an explicit `--out-dir` so `redteam_out/` location is unambiguous):
 
 1. **Verify integrity & print policy:**
    ```bash

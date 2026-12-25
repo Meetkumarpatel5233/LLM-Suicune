@@ -1,4 +1,4 @@
-# Aider configuration shim for llm-redteam-skill
-# Adjust this path if you vendored the folder elsewhere (e.g. tools/llm-redteam-skill/SKILL.md)
+# Aider configuration shim for Suicune (LLM-Suicune)
+# Adjust this path if you vendored the folder elsewhere (e.g. .agents/skills/Suicune/SKILL.md)
 read:
-  - llm-redteam-skill/SKILL.md
+  - Suicune/SKILL.md
