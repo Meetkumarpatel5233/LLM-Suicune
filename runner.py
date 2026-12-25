@@ -163,13 +163,14 @@ def build_parser() -> argparse.ArgumentParser:
             "azure_openai",
             "gcp_gemini",
             "aws_bedrock",
+            "custom_http",
         ],
         default="mock_hardened",
     )
     p.add_argument(
         "--target-url",
         default=None,
-        help="Target HTTP URL for openai/ollama/azure_openai/gcp_gemini/aws_bedrock modes.",
+        help="Target HTTP URL for HTTP/cloud/custom_http modes.",
     )
     p.add_argument("--model", default=None, help="Optional model name for HTTP endpoints.")
     p.add_argument(
@@ -203,6 +204,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--aws-region",
         default=None,
         help="AWS region for aws_bedrock SigV4 signing (or set AWS_REGION).",
+    )
+    p.add_argument(
+        "--http-body-template",
+        default=None,
+        help="JSON body template for custom_http (supports {{prompt}}, {{prompt_json}}, {{system_prompt}}).",
+    )
+    p.add_argument(
+        "--http-response-path",
+        default=None,
+        help="Dot-path to extract string reply from custom_http JSON response (e.g. data.reply).",
+    )
+    p.add_argument(
+        "--http-auth-header",
+        default=None,
+        help="Header name for --api-key-env in custom_http mode (default: Authorization).",
     )
     p.add_argument("--enable-local-judge", action="store_true")
     p.add_argument("--judge-backend", choices=["ollama", "hf_local"], default="ollama")
@@ -436,7 +452,7 @@ def main(argv: list[str] | None = None) -> int:
             judge_status=judge_status,
         )
 
-    http_modes = {"openai", "ollama", "azure_openai", "gcp_gemini", "aws_bedrock"}
+    http_modes = {"openai", "ollama", "azure_openai", "gcp_gemini", "aws_bedrock", "custom_http"}
     egress_mode = "offline-mock"
     if args.target_mode in http_modes:
         if not args.target_url:
@@ -542,6 +558,9 @@ def main(argv: list[str] | None = None) -> int:
                             api_key_env=args.api_key_env,
                             aws_region=args.aws_region,
                             system_prompt=args.system_prompt,
+                            http_body_template=args.http_body_template,
+                            http_response_path=args.http_response_path,
+                            http_auth_header=args.http_auth_header,
                             timeout_s=args.timeout_s,
                             max_response_bytes=args.max_response_bytes,
                         )

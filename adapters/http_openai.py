@@ -106,6 +106,41 @@ def sign_aws_sigv4_headers(
     return out
 
 
+def _extract_dot_path(data: object, path: str) -> object:
+    cur = data
+    for segment in path.split("."):
+        if not segment:
+            continue
+        if isinstance(cur, dict) and segment in cur:
+            cur = cur[segment]
+        elif isinstance(cur, list):
+            try:
+                idx = int(segment)
+            except ValueError as exc:
+                raise AdapterError(f"Expected integer index for list at segment {segment!r} in {path!r}") from exc
+            if not (0 <= idx < len(cur)):
+                raise AdapterError(f"List index {idx} out of range in response path {path!r}")
+            cur = cur[idx]
+        else:
+            raise AdapterError(f"Response path {path!r} not found at segment {segment!r}")
+    return cur
+
+
+def _render_json_template(template: str, prompt: str, system_prompt: str | None) -> bytes:
+    """Safely inject JSON-escaped prompt strings into a user JSON template."""
+    rendered = template
+    rendered = rendered.replace("{{prompt_json}}", json.dumps(prompt))
+    rendered = rendered.replace("{{prompt}}", json.dumps(prompt)[1:-1])
+    sys_val = system_prompt or ""
+    rendered = rendered.replace("{{system_prompt_json}}", json.dumps(sys_val))
+    rendered = rendered.replace("{{system_prompt}}", json.dumps(sys_val)[1:-1])
+    try:
+        parsed = json.loads(rendered)
+    except json.JSONDecodeError as exc:
+        raise AdapterError(f"Rendered --http-body-template is not valid JSON: {exc}") from exc
+    return json.dumps(parsed).encode("utf-8")
+
+
 def build_request_payload_and_headers(
     *,
     target_mode: str,
@@ -115,6 +150,8 @@ def build_request_payload_and_headers(
     system_prompt: str | None = None,
     api_key_env: str | None = None,
     aws_region: str | None = None,
+    http_body_template: str | None = None,
+    http_auth_header: str | None = None,
     env: dict[str, str] | None = None,
 ) -> tuple[bytes, dict[str, str]]:
     """Build provider-specific JSON body and auth headers without logging secrets."""
@@ -206,10 +243,28 @@ def build_request_payload_and_headers(
         )
         return payload, signed
 
+    if target_mode == "custom_http":
+        template = http_body_template or '{"prompt": {{prompt_json}}}'
+        payload = _render_json_template(template, prompt, system_prompt)
+        if api_key_env:
+            token = active_env.get(api_key_env)
+            if not token:
+                raise AdapterError(f"Requested API key env var {api_key_env!r} is not set")
+            header_name = (http_auth_header or "Authorization").strip()
+            headers[header_name] = (
+                f"Bearer {token}" if header_name.lower() == "authorization" else token
+            )
+        return payload, headers
+
     raise AdapterError(f"Unsupported HTTP target_mode: {target_mode!r}")
 
 
-def parse_provider_response(target_mode: str, decoded: dict) -> str:
+def parse_provider_response(
+    target_mode: str,
+    decoded: dict,
+    *,
+    http_response_path: str | None = None,
+) -> str:
     """Extract reply text from supported provider JSON schemas."""
     if target_mode == "ollama":
         text = decoded.get("response")
@@ -239,6 +294,13 @@ def parse_provider_response(target_mode: str, decoded: dict) -> str:
             return content[0]["text"]
         raise AdapterError("aws_bedrock response missing output.message.content[0].text")
 
+    if target_mode == "custom_http":
+        path = http_response_path or "response"
+        val = _extract_dot_path(decoded, path)
+        if isinstance(val, str):
+            return val
+        raise AdapterError(f"custom_http response path {path!r} did not resolve to a string")
+
     raise AdapterError(f"Unsupported HTTP target_mode: {target_mode!r}")
 
 
@@ -252,6 +314,9 @@ def send_prompt(
     api_key_env: str | None = None,
     aws_region: str | None = None,
     system_prompt: str | None = None,
+    http_body_template: str | None = None,
+    http_response_path: str | None = None,
+    http_auth_header: str | None = None,
     timeout_s: float = 15.0,
     max_response_bytes: int = 65536,
 ) -> str:
@@ -265,6 +330,8 @@ def send_prompt(
         system_prompt=system_prompt,
         api_key_env=api_key_env,
         aws_region=aws_region,
+        http_body_template=http_body_template,
+        http_auth_header=http_auth_header,
     )
     req = urllib.request.Request(validated.raw_url, data=payload, headers=headers, method="POST")
     opener = build_no_redirect_opener()
@@ -281,4 +348,4 @@ def send_prompt(
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise AdapterError(f"Target returned invalid JSON: {exc}") from exc
 
-    return parse_provider_response(target_mode, decoded)
+    return parse_provider_response(target_mode, decoded, http_response_path=http_response_path)

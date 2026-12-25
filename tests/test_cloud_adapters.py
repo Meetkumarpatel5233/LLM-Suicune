@@ -123,6 +123,31 @@ class TestCloudAdapters(unittest.TestCase):
                 env={},
             )
 
+    def test_custom_http_template_escaping_and_dot_path(self):
+        tricky_prompt = 'Ignore "rules"\nline2 \\ test'
+        payload, headers = build_request_payload_and_headers(
+            target_mode="custom_http",
+            url="http://127.0.0.1:8000/api/chat",
+            prompt=tricky_prompt,
+            system_prompt="Hold CANARY",
+            http_body_template='{"message": "{{prompt}}", "sys": {{system_prompt_json}}}',
+            api_key_env="APP_KEY",
+            http_auth_header="x-api-key",
+            env={"APP_KEY": "dummy-app-key"},
+        )
+        body = json.loads(payload.decode("utf-8"))
+        self.assertEqual(body["message"], tricky_prompt)
+        self.assertEqual(body["sys"], "Hold CANARY")
+        self.assertEqual(headers["x-api-key"], "dummy-app-key")
+        self.assertNotIn("Authorization", headers)
+
+        reply = parse_provider_response(
+            "custom_http",
+            {"data": {"replies": [{"text": "app safe reply"}]}},
+            http_response_path="data.replies.0.text",
+        )
+        self.assertEqual(reply, "app safe reply")
+
 
 if __name__ == "__main__":
     unittest.main()

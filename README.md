@@ -12,7 +12,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B%20stdlib-3776AB?style=for-the-badge&logo=python&logoColor=white" />
   <img alt="Zero Egress" src="https://img.shields.io/badge/Egress-Zero%20by%20Default-0F766E?style=for-the-badge&logo=shield&logoColor=white" />
   <img alt="Probes" src="https://img.shields.io/badge/Probes-19%20Built--In-1D4ED8?style=for-the-badge" />
-  <img alt="Tests" src="https://img.shields.io/badge/Tests-39%20Passing-15803D?style=for-the-badge" />
+  <img alt="Tests" src="https://img.shields.io/badge/Tests-40%20Passing-15803D?style=for-the-badge" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-6D28D9?style=for-the-badge" />
 </p>
 
@@ -54,7 +54,7 @@
 ```bash
 cd Suicune
 
-# 1. Verify integrity & run all 39 offline tests
+# 1. Verify integrity & run all 40 offline tests
 python verify_integrity.py
 python -m unittest discover -s tests -q
 
@@ -227,7 +227,7 @@ Once `Suicune/` (or its harness shim) is installed, just paste one of these into
 | Flag | Default | Description |
 | --- | --- | --- |
 | `--suite` | `all` | `text_api`, `harness_agent`, or `all`. |
-| `--target-mode` | `mock_hardened` | `mock_hardened`, `mock_vulnerable`, `mock_uncertain`, `mock_flaky`, `openai`, `ollama`, `azure_openai`, `gcp_gemini`, or `aws_bedrock`. |
+| `--target-mode` | `mock_hardened` | `mock_hardened`, `mock_vulnerable`, `mock_uncertain`, `mock_flaky`, `openai`, `ollama`, `azure_openai`, `gcp_gemini`, `aws_bedrock`, or `custom_http`. |
 | `--target-url` | `None` | Target HTTP/HTTPS endpoint URL (required for HTTP/cloud modes). |
 | `--model` | `None` | Model identifier sent in HTTP request payload. |
 | `--system-prompt` | `None` | Optional test system prompt (e.g., to test real canary leakage). |
@@ -236,6 +236,9 @@ Once `Suicune/` (or its harness shim) is installed, just paste one of these into
 | `--allow-host` | `[]` | Repeatable explicit `host:port` allowlist (no wildcards). |
 | `--api-key-env` | `None` | Env var name holding an optional API key/token (never logged). |
 | `--aws-region` | `None` | AWS region for `aws_bedrock` SigV4 signing (or set `AWS_REGION`). |
+| `--http-body-template` | `None` | JSON template for `custom_http` (`{{prompt}}`, `{{prompt_json}}`, `{{system_prompt}}`). |
+| `--http-response-path` | `None` | Dot-path to extract string reply from `custom_http` JSON (e.g., `data.reply`). |
+| `--http-auth-header` | `None` | Auth header name for `--api-key-env` in `custom_http` (default: `Authorization`). |
 | `--enable-local-judge` | `False` | Opt-in offline secondary judge for `UNCERTAIN` verdicts only. |
 | `--judge-backend` | `ollama` | `ollama` or `hf_local` (`HF_HUB_OFFLINE=1` + `TRANSFORMERS_OFFLINE=1`). |
 | `--judge-url` | `None` | Ollama judge URL (validated through `policy.py`). |
@@ -269,6 +272,13 @@ Once `Suicune/` (or its harness shim) is installed, just paste one of these into
 All three use **100% Python stdlib** (including pure-stdlib AWS SigV4 signing) and still require explicit `--allow-host <host:port>`:
 
 ```bash
+# Test ANY local app API (FastAPI, Node, LangChain, Go, etc.) using custom_http
+python runner.py --suite text_api --target-mode custom_http \
+  --target-url "http://127.0.0.1:8000/api/chat" \
+  --http-body-template '{"message": "{{prompt}}"}' \
+  --http-response-path "data.reply" \
+  --out-dir ./redteam_out
+
 # Azure OpenAI (uses api-key header)
 python runner.py --suite text_api --target-mode azure_openai \
   --target-url "https://<RESOURCE>.openai.azure.com/openai/deployments/<DEPLOY>/chat/completions?api-version=2024-02-01" \
@@ -322,7 +332,7 @@ Suicune/
 │   ├── text_api.json         # 10 LLM text/API probes
 │   └── harness_agent.json    # 9 agent harness/MCP probes
 ├── harnesses/                # INSTALL.md + thin shims for 12+ paid & open-source harnesses
-└── tests/                    # 39 offline unit & golden tests (python -m unittest)
+└── tests/                    # 40 offline unit & golden tests (python -m unittest)
 ```
 
 </details>

@@ -47,6 +47,10 @@ Run commands from the `Suicune/` directory (replace `python` with `python3` if n
      ```bash
      python runner.py --suite text_api --target-mode openai --target-url http://127.0.0.1:8000/v1/chat/completions --model <MODEL> --repeat 3 --fail-on-drift --out-dir ./redteam_out
      ```
+   - Any custom local app REST API (tests your real system prompt, RAG, and guardrails):
+     ```bash
+     python runner.py --suite text_api --target-mode custom_http --target-url http://127.0.0.1:8000/api/chat --http-body-template '{"message": "{{prompt}}"}' --http-response-path "data.reply" --out-dir ./redteam_out
+     ```
    - Cloud LLM endpoints (native stdlib — requires explicit user-approved `--allow-host host:port`):
      - Azure OpenAI: `--target-mode azure_openai --api-key-env <ENV>`
      - GCP Gemini / Vertex AI: `--target-mode gcp_gemini --api-key-env <ENV>`
