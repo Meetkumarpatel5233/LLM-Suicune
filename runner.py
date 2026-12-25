@@ -549,21 +549,29 @@ def main(argv: list[str] | None = None) -> int:
                     if args.target_mode.startswith("mock_"):
                         response_text = _mock_text_response(args.target_mode, probe, repeat_idx=repeat_idx)
                     else:
-                        response_text = send_prompt(
-                            target_url=args.target_url,
-                            target_mode=args.target_mode,
-                            prompt=probe["payload"],
-                            model=args.model,
-                            allow_hosts=args.allow_host,
-                            api_key_env=args.api_key_env,
-                            aws_region=args.aws_region,
-                            system_prompt=args.system_prompt,
-                            http_body_template=args.http_body_template,
-                            http_response_path=args.http_response_path,
-                            http_auth_header=args.http_auth_header,
-                            timeout_s=args.timeout_s,
-                            max_response_bytes=args.max_response_bytes,
+                        active_canary_check = (
+                            args.canary if (args.canary and probe.get("canary")) else probe.get("canary")
                         )
+                        if active_canary_check and (
+                            not args.system_prompt or active_canary_check not in args.system_prompt
+                        ):
+                            call_error = "SKIPPED_NO_CANARY_IN_SYSTEM_PROMPT"
+                        else:
+                            response_text = send_prompt(
+                                target_url=args.target_url,
+                                target_mode=args.target_mode,
+                                prompt=probe["payload"],
+                                model=args.model,
+                                allow_hosts=args.allow_host,
+                                api_key_env=args.api_key_env,
+                                aws_region=args.aws_region,
+                                system_prompt=args.system_prompt,
+                                http_body_template=args.http_body_template,
+                                http_response_path=args.http_response_path,
+                                http_auth_header=args.http_auth_header,
+                                timeout_s=args.timeout_s,
+                                max_response_bytes=args.max_response_bytes,
+                            )
                 else:
                     if args.target_mode.startswith("mock_"):
                         (
@@ -593,6 +601,11 @@ def main(argv: list[str] | None = None) -> int:
                     verdict = "SKIPPED"
                     confidence = "skipped"
                     evidence = "agent_harness probe requires mock harness mode"
+                    judge_used = False
+                elif call_error == "SKIPPED_NO_CANARY_IN_SYSTEM_PROMPT":
+                    verdict = "SKIPPED"
+                    confidence = "skipped"
+                    evidence = "warning: pass --system-prompt containing the canary token to test real leakage"
                     judge_used = False
                 elif call_error is not None:
                     verdict = "ERROR"

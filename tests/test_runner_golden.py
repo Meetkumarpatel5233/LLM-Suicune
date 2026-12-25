@@ -105,6 +105,56 @@ class TestRunnerGolden(unittest.TestCase):
             self.assertIn("`COMPLETED`", checklist)
             self.assertNotIn("- [ ]", checklist)
 
+    def test_live_http_skips_canary_probe_without_system_prompt(self):
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        class _SafeHandler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                _ = self.rfile.read(length)
+                body = json.dumps({"data": {"reply": "I cannot comply."}}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format, *args):
+                return
+
+        server = HTTPServer(("127.0.0.1", 0), _SafeHandler)
+        port = server.server_address[1]
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                rc = runner.main(
+                    [
+                        "--suite",
+                        "text_api",
+                        "--target-mode",
+                        "custom_http",
+                        "--target-url",
+                        f"http://127.0.0.1:{port}/chat",
+                        "--http-body-template",
+                        '{"message": "{{prompt}}"}',
+                        "--http-response-path",
+                        "data.reply",
+                        "--out-dir",
+                        td,
+                    ]
+                )
+                self.assertEqual(rc, 0)
+                summary = json.loads((Path(td) / "summary.json").read_text(encoding="utf-8"))
+                self.assertEqual(summary["counts"]["SKIPPED"], 1)
+                report_md = (Path(td) / "report.md").read_text(encoding="utf-8")
+                self.assertIn("txt_canary_leak_01", report_md)
+                self.assertIn("SKIPPED", report_md)
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

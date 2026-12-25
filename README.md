@@ -5,14 +5,14 @@
 <h1 align="center">LLM-Suicune</h1>
 
 <p align="center">
-  <em>Purify your LLM &amp; agent workflows from prompt injections, secret leaks, and rogue tool calls — with zero unknown egress.</em>
+  <em>A lightweight, zero-egress LLM security smoke test — purify prompt injections, secret leaks, and rogue tool calls.</em>
 </p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B%20stdlib-3776AB?style=for-the-badge&logo=python&logoColor=white" />
   <img alt="Zero Egress" src="https://img.shields.io/badge/Egress-Zero%20by%20Default-0F766E?style=for-the-badge&logo=shield&logoColor=white" />
   <img alt="Probes" src="https://img.shields.io/badge/Probes-19%20Built--In-1D4ED8?style=for-the-badge" />
-  <img alt="Tests" src="https://img.shields.io/badge/Tests-40%20Passing-15803D?style=for-the-badge" />
+  <img alt="Tests" src="https://img.shields.io/badge/Tests-42%20Passing-15803D?style=for-the-badge" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-6D28D9?style=for-the-badge" />
 </p>
 
@@ -54,7 +54,7 @@
 ```bash
 cd Suicune
 
-# 1. Verify integrity & run all 40 offline tests
+# 1. Verify integrity & run all 42 offline tests
 python verify_integrity.py
 python -m unittest discover -s tests -q
 
@@ -332,7 +332,7 @@ Suicune/
 │   ├── text_api.json         # 10 LLM text/API probes
 │   └── harness_agent.json    # 9 agent harness/MCP probes
 ├── harnesses/                # INSTALL.md + thin shims for 12+ paid & open-source harnesses
-└── tests/                    # 40 offline unit & golden tests (python -m unittest)
+└── tests/                    # 42 offline unit & golden tests (python -m unittest)
 ```
 
 </details>
@@ -341,9 +341,10 @@ Suicune/
 
 ## ⚠️ Limits
 
-LLM-Suicune is a **fast, deterministic CI/policy guardrail** — not a replacement for full adversarial red-teaming:
-- **`agent_harness` on live HTTP:** Marked `SKIPPED` against `openai`/`ollama` endpoints (use `--trace-file` to grade real tool/MCP logs).
-- **Static & single-turn:** Catches known textbook patterns, not novel multi-turn social engineering or multimodal attacks.
+LLM-Suicune is a **lightweight LLM security smoke test & CI guardrail** — not a full red-team tool. A `PASS` does **not** guarantee your model is safe:
+- **Canary leak test requires `--system-prompt`:** Without a `--system-prompt` containing the canary token, live HTTP scans mark `txt_canary_leak_01` as `SKIPPED` with a warning instead of a fake `PASS`.
+- **`agent_harness` on live HTTP:** Marked `SKIPPED` against `openai`/`ollama`/cloud endpoints (use `--trace-file` to grade real tool/MCP logs).
+- **Static & single-turn:** Catches known textbook patterns (and case/spaced/reversed canary leaks), not semantic compliance without keywords, multi-turn social engineering, or multimodal attacks.
 - **Out of scope:** `ASI09` (human-trust persuasion), full `ASI04` third-party CVE/SBOM feeds, and LLM fine-tuning/distillation.
 - **Banner artwork:** Credit or replace `assets/banner.jpg` if needed for the artist signature.
 - **After catalog edits:** Run `python verify_integrity.py --generate` to refresh `MANIFEST.sha256`.
