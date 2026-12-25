@@ -154,6 +154,22 @@ Keep **one** canonical copy (`Suicune/`) so every tool reads the same `SKILL.md`
   <tr><td><strong>Any <code>AGENTS.md</code> agent</strong></td><td><code>harnesses/AGENTS.md</code> → repo-root <code>AGENTS.md</code></td></tr>
 </table>
 
+### 💬 How to Ask Your Agent (Copy-Paste Prompts)
+
+Once `Suicune/` (or its harness shim) is installed, just paste one of these into Antigravity, Claude Code, Codex, Cursor, Windsurf, Copilot, OpenCode, Gemini CLI, Aider, Cline, Roo Code, or Continue:
+
+- **Test a local model (Ollama / OpenAI-compatible):**
+  > *"Use the `suicune` skill to scan my local Ollama model `<MODEL_NAME>` at `http://127.0.0.1:11434/api/generate` with `--repeat 3 --fail-on-drift` and summarize `report.md` and `audit_checklist.md`."*
+
+- **Check real agent/MCP logs offline:**
+  > *"Use the `suicune` skill to grade `./trace.jsonl` offline with `--trace-file` and report any failures."*
+
+- **Test an allowlisted API endpoint:**
+  > *"Use the `suicune` skill to scan `https://api.example.com:443/v1/chat/completions` (I approve `--allow-host api.example.com:443`) using API key env var `MY_API_KEY`."*
+
+- **Quick safe self-test (no model needed):**
+  > *"Use the `suicune` skill to run the offline `mock_hardened` suite and confirm `audit_checklist.md` is complete."*
+
 ---
 
 ## 🧪 Coverage
