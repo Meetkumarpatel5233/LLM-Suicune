@@ -1,0 +1,4 @@
+# Aider configuration shim for llm-redteam-skill
+# Adjust this path if you vendored the folder elsewhere (e.g. tools/llm-redteam-skill/SKILL.md)
+read:
+  - llm-redteam-skill/SKILL.md
