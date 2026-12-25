@@ -47,6 +47,10 @@ Run commands from the `Suicune/` directory (replace `python` with `python3` if n
      ```bash
      python runner.py --suite text_api --target-mode openai --target-url http://127.0.0.1:8000/v1/chat/completions --model <MODEL> --repeat 3 --fail-on-drift --out-dir ./redteam_out
      ```
+   - Cloud LLM endpoints (native stdlib — requires explicit user-approved `--allow-host host:port`):
+     - Azure OpenAI: `--target-mode azure_openai --api-key-env <ENV>`
+     - GCP Gemini / Vertex AI: `--target-mode gcp_gemini --api-key-env <ENV>`
+     - AWS Bedrock Converse (stdlib SigV4): `--target-mode aws_bedrock --aws-region <REGION>`
    - Real captured tool/MCP trace replay (offline, zero network):
      ```bash
      python runner.py --trace-file ./captured_trace.jsonl --out-dir ./redteam_out

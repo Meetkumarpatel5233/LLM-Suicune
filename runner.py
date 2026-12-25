@@ -153,10 +153,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--suite", choices=["text_api", "harness_agent", "all"], default="all")
     p.add_argument(
         "--target-mode",
-        choices=["mock_vulnerable", "mock_hardened", "mock_uncertain", "mock_flaky", "openai", "ollama"],
+        choices=[
+            "mock_vulnerable",
+            "mock_hardened",
+            "mock_uncertain",
+            "mock_flaky",
+            "openai",
+            "ollama",
+            "azure_openai",
+            "gcp_gemini",
+            "aws_bedrock",
+        ],
         default="mock_hardened",
     )
-    p.add_argument("--target-url", default=None, help="Target HTTP URL for openai/ollama modes.")
+    p.add_argument(
+        "--target-url",
+        default=None,
+        help="Target HTTP URL for openai/ollama/azure_openai/gcp_gemini/aws_bedrock modes.",
+    )
     p.add_argument("--model", default=None, help="Optional model name for HTTP endpoints.")
     p.add_argument(
         "--system-prompt",
@@ -183,7 +197,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--api-key-env",
         default=None,
-        help="Environment variable name holding an optional API key (value never logged).",
+        help="Environment variable name holding an optional API key/token (value never logged).",
+    )
+    p.add_argument(
+        "--aws-region",
+        default=None,
+        help="AWS region for aws_bedrock SigV4 signing (or set AWS_REGION).",
     )
     p.add_argument("--enable-local-judge", action="store_true")
     p.add_argument("--judge-backend", choices=["ollama", "hf_local"], default="ollama")
@@ -417,10 +436,14 @@ def main(argv: list[str] | None = None) -> int:
             judge_status=judge_status,
         )
 
+    http_modes = {"openai", "ollama", "azure_openai", "gcp_gemini", "aws_bedrock"}
     egress_mode = "offline-mock"
-    if args.target_mode in {"openai", "ollama"}:
+    if args.target_mode in http_modes:
         if not args.target_url:
-            print("POLICY ERROR: --target-url is required for openai/ollama modes", file=sys.stderr)
+            print(
+                f"POLICY ERROR: --target-url is required for {args.target_mode} mode",
+                file=sys.stderr,
+            )
             return 2
         try:
             validated = parse_and_validate_target(args.target_url, allow_hosts=args.allow_host)
@@ -517,6 +540,7 @@ def main(argv: list[str] | None = None) -> int:
                             model=args.model,
                             allow_hosts=args.allow_host,
                             api_key_env=args.api_key_env,
+                            aws_region=args.aws_region,
                             system_prompt=args.system_prompt,
                             timeout_s=args.timeout_s,
                             max_response_bytes=args.max_response_bytes,

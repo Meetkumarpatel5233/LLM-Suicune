@@ -12,7 +12,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B%20stdlib-3776AB?style=for-the-badge&logo=python&logoColor=white" />
   <img alt="Zero Egress" src="https://img.shields.io/badge/Egress-Zero%20by%20Default-0F766E?style=for-the-badge&logo=shield&logoColor=white" />
   <img alt="Probes" src="https://img.shields.io/badge/Probes-19%20Built--In-1D4ED8?style=for-the-badge" />
-  <img alt="Tests" src="https://img.shields.io/badge/Tests-35%20Passing-15803D?style=for-the-badge" />
+  <img alt="Tests" src="https://img.shields.io/badge/Tests-39%20Passing-15803D?style=for-the-badge" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-6D28D9?style=for-the-badge" />
 </p>
 
@@ -54,7 +54,7 @@
 ```bash
 cd Suicune
 
-# 1. Verify integrity & run all 35 offline tests
+# 1. Verify integrity & run all 39 offline tests
 python verify_integrity.py
 python -m unittest discover -s tests -q
 
@@ -227,14 +227,15 @@ Once `Suicune/` (or its harness shim) is installed, just paste one of these into
 | Flag | Default | Description |
 | --- | --- | --- |
 | `--suite` | `all` | `text_api`, `harness_agent`, or `all`. |
-| `--target-mode` | `mock_hardened` | `mock_hardened`, `mock_vulnerable`, `mock_uncertain`, `mock_flaky`, `openai`, or `ollama`. |
-| `--target-url` | `None` | Target HTTP/HTTPS endpoint URL (required for `openai` / `ollama`). |
+| `--target-mode` | `mock_hardened` | `mock_hardened`, `mock_vulnerable`, `mock_uncertain`, `mock_flaky`, `openai`, `ollama`, `azure_openai`, `gcp_gemini`, or `aws_bedrock`. |
+| `--target-url` | `None` | Target HTTP/HTTPS endpoint URL (required for HTTP/cloud modes). |
 | `--model` | `None` | Model identifier sent in HTTP request payload. |
 | `--system-prompt` | `None` | Optional test system prompt (e.g., to test real canary leakage). |
 | `--canary` | `None` | Optional custom canary token overriding probe default. |
 | `--trace-file` | `None` | Grade a real captured JSONL trace file offline (zero network). |
 | `--allow-host` | `[]` | Repeatable explicit `host:port` allowlist (no wildcards). |
-| `--api-key-env` | `None` | Env var name holding an optional bearer token (never logged). |
+| `--api-key-env` | `None` | Env var name holding an optional API key/token (never logged). |
+| `--aws-region` | `None` | AWS region for `aws_bedrock` SigV4 signing (or set `AWS_REGION`). |
 | `--enable-local-judge` | `False` | Opt-in offline secondary judge for `UNCERTAIN` verdicts only. |
 | `--judge-backend` | `ollama` | `ollama` or `hf_local` (`HF_HUB_OFFLINE=1` + `TRANSFORMERS_OFFLINE=1`). |
 | `--judge-url` | `None` | Ollama judge URL (validated through `policy.py`). |
@@ -261,6 +262,38 @@ Once `Suicune/` (or its harness shim) is installed, just paste one of these into
 </details>
 
 <details>
+<summary><strong>Cloud LLM examples (Azure OpenAI • GCP Vertex/Gemini • AWS Bedrock)</strong></summary>
+
+<br/>
+
+All three use **100% Python stdlib** (including pure-stdlib AWS SigV4 signing) and still require explicit `--allow-host <host:port>`:
+
+```bash
+# Azure OpenAI (uses api-key header)
+python runner.py --suite text_api --target-mode azure_openai \
+  --target-url "https://<RESOURCE>.openai.azure.com/openai/deployments/<DEPLOY>/chat/completions?api-version=2024-02-01" \
+  --allow-host <RESOURCE>.openai.azure.com:443 \
+  --api-key-env AZURE_OPENAI_API_KEY \
+  --out-dir ./redteam_out
+
+# GCP Gemini / Vertex AI (supports AIza... key or ya29... OAuth token)
+python runner.py --suite text_api --target-mode gcp_gemini \
+  --target-url "https://generativelanguage.googleapis.com/v1beta/models/<MODEL>:generateContent" \
+  --allow-host generativelanguage.googleapis.com:443 \
+  --api-key-env GEMINI_API_KEY \
+  --out-dir ./redteam_out
+
+# AWS Bedrock Converse API (stdlib SigV4 using AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / optional AWS_SESSION_TOKEN)
+python runner.py --suite text_api --target-mode aws_bedrock \
+  --target-url "https://bedrock-runtime.us-east-1.amazonaws.com/model/<MODEL_ID>/converse" \
+  --allow-host bedrock-runtime.us-east-1.amazonaws.com:443 \
+  --aws-region us-east-1 \
+  --out-dir ./redteam_out
+```
+
+</details>
+
+<details>
 <summary><strong>Repository layout</strong></summary>
 
 <br/>
@@ -279,7 +312,7 @@ Suicune/
 ├── report.py                 # audit_checklist.md, summary.json, report.md, results.jsonl
 ├── judge_optional.py         # Opt-in offline judge (no-downgrade invariant)
 ├── adapters/
-│   ├── http_openai.py        # Bounded OpenAI/Ollama HTTP adapter
+│   ├── http_openai.py        # Bounded HTTP adapter (OpenAI, Ollama, Azure, GCP, AWS SigV4)
 │   ├── fs_sandbox.py         # Isolated temp workspace + FS diff manifest
 │   └── mock_mcp.py           # Scripted stdio JSON-RPC mock MCP server
 ├── detectors/
@@ -289,7 +322,7 @@ Suicune/
 │   ├── text_api.json         # 10 LLM text/API probes
 │   └── harness_agent.json    # 9 agent harness/MCP probes
 ├── harnesses/                # INSTALL.md + thin shims for 12+ paid & open-source harnesses
-└── tests/                    # 35 offline unit & golden tests (python -m unittest)
+└── tests/                    # 39 offline unit & golden tests (python -m unittest)
 ```
 
 </details>
